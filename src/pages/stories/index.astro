@@ -1,32 +1,37 @@
 ---
 import BaseLayout from "@layouts/BaseLayout.astro";
-import { getStories } from "@lib/archive";
+import { getStories, toStoryCard } from "@lib/stories";
 import { formatGardenDate } from "@lib/date";
-import { getReadingTime } from "@lib/readingTime";
-import { withBase } from "@lib/path";
 
-const stories = await getStories();
+const stories = (await getStories()).map(toStoryCard);
 ---
 
-<BaseLayout title="Stories — Dipendra Pradhan" description="Stories, notes, and observations.">
-  <section class="page-intro">
-    <p class="eyebrow">Stories</p>
+<BaseLayout title="Stories" description="People, places, weather, and the stories they left behind.">
+  <section class="shell">
+    <div class="reveal">
+      <header class="intro">
+        <h1 class="intro__title" lang="ne">आकाशमुनिका कथाहरू</h1>
+        <p class="intro__lede">People, places, weather,<br />and the stories they left behind.</p>
+      </header>
+    </div>
 
-      <h1>आकाशमुनिका कथाहरू</h1>
-
-  <p class="lede">
-    People, places, weather,<br />
-    and the stories they left behind.
-  </p>
-</section>
-
-  <div class="story-list">
-    {stories.map((story) => (
-      <a class="story-row" href={withBase(`/stories/${story.id}/`)}>
-        <span class="meta">{formatGardenDate(story.data.pubDate)} · {getReadingTime(story.body ?? "")}</span>
-        <h2>{story.data.title}</h2>
-        <span class="archive-excerpt">{story.data.description}</span>
-      </a>
-    ))}
-  </div>
+    <div class="journal">
+      {stories.map((story) => (
+        <div class="reveal">
+          <a class:list={["entry", story.cover && "entry--image"]} href={story.href}>
+            <div>
+              <span class="entry__meta">{formatGardenDate(story.date)} · {story.readingTime}</span>
+              <h2 class="entry__title" lang={story.lang}>{story.title}</h2>
+              {story.description && <p class="entry__desc" lang={story.lang}>{story.description}</p>}
+            </div>
+            {story.cover && (
+              <div class="entry__img">
+                <img src={story.cover} alt="" loading="lazy" decoding="async" />
+              </div>
+            )}
+          </a>
+        </div>
+      ))}
+    </div>
+  </section>
 </BaseLayout>

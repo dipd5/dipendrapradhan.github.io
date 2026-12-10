@@ -1,0 +1,10 @@
+---
+import { site } from "@lib/site";
+---
+
+<footer class="footer">
+  <div class="shell">
+    <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
+    <p>© {new Date().getFullYear()} {site.name}</p>
+  </div>
+</footer>
